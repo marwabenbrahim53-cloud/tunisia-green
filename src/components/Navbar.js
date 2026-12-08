@@ -89,14 +89,17 @@ export default function Navbar() {
   const { lang, setLang, t } = useLanguage();
   const { user, logoutUser } = useAuth();
   const [open, setOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const dropdownRef = useRef(null);
+  const headerRef = useRef(null);
 
   const activeLang = mounted ? lang : 'fr';
   const activeUser = mounted ? user : null;
 
   const currentLang = LANGUAGES.find((item) => item.code === activeLang) || LANGUAGES[0];
   const displayName = activeUser?.name || activeUser?.email?.split('@')[0] || '';
+  const bookingsText = BOOKINGS_LABELS[activeLang] || BOOKINGS_LABELS.fr;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -110,51 +113,58 @@ export default function Navbar() {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setOpen(false);
       }
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setMobileMenuOpen(false);
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const navLinks = [
+    { href: '/', label: t.nav.home },
+    { href: '/cars', label: t.nav.cars },
+    { href: '/tours', label: t.nav.tours },
+    { href: '/bookings', label: bookingsText },
+    { href: '/contact', label: t.nav.contact },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header
+      ref={headerRef}
+      dir={activeLang === 'ar' ? 'rtl' : 'ltr'}
+      className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800"
+    >
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo */}
         <Link
           href="/"
-          className="text-lg sm:text-xl font-black tracking-tight text-white flex items-center gap-2 shrink-0"
+          onClick={() => setMobileMenuOpen(false)}
+          className="text-base sm:text-xl font-black tracking-tight text-white flex items-center gap-1.5 shrink-0 whitespace-nowrap"
         >
-          <span className="text-emerald-400">Tunisia</span> Green
+          <span className="text-emerald-400">Tunisia</span>
+          <span>Green</span>
         </Link>
 
-        {/* Navigation Links */}
+        {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-          <Link href="/" className="hover:text-emerald-400 transition">
-            {t.nav.home}
-          </Link>
-          <Link href="/cars" className="hover:text-emerald-400 transition">
-            {t.nav.cars}
-          </Link>
-          <Link href="/tours" className="hover:text-emerald-400 transition">
-            {t.nav.tours}
-          </Link>
-          <Link href="/bookings" className="hover:text-emerald-400 transition">
-            {BOOKINGS_LABELS[activeLang] || BOOKINGS_LABELS.fr}
-          </Link>
-          <Link href="/contact" className="hover:text-emerald-400 transition">
-            {t.nav.contact}
-          </Link>
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href} className="hover:text-emerald-400 transition whitespace-nowrap">
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
-        {/* Right Actions: Language Dropdown + Auth Controls */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Right Actions: Language Dropdown + Auth Controls + Mobile Menu Button */}
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <div className="relative" ref={dropdownRef}>
             <button
               type="button"
               onClick={() => setOpen((prev) => !prev)}
               aria-expanded={open}
-              className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap"
             >
-              <span aria-hidden="true">🌐</span>
+              <span className="hidden sm:inline" aria-hidden="true">🌐</span>
               <FlagIcon code={currentLang.code} />
               <span>{currentLang.short}</span>
               <span className={`text-[10px] text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}>
@@ -198,15 +208,15 @@ export default function Navbar() {
 
           {/* Auth Button / User State */}
           {activeUser ? (
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:inline-flex items-center gap-1.5 bg-slate-900 border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="hidden lg:inline-flex items-center gap-1.5 bg-slate-900 border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl">
                 <span>👤</span>
                 <span className="max-w-[120px] truncate">{displayName}</span>
               </span>
               <button
                 type="button"
                 onClick={logoutUser}
-                className="bg-slate-900 hover:bg-red-500/15 text-slate-200 hover:text-red-400 border border-slate-800 hover:border-red-500/30 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition cursor-pointer"
+                className="bg-slate-900 hover:bg-red-500/15 text-slate-200 hover:text-red-400 border border-slate-800 hover:border-red-500/30 font-bold text-xs sm:text-sm px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
               >
                 {LOGOUT_LABELS[activeLang] || LOGOUT_LABELS.fr}
               </button>
@@ -214,13 +224,43 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition shadow-md shadow-emerald-500/20"
+              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition shadow-md shadow-emerald-500/20 whitespace-nowrap"
             >
               {t.nav.login}
             </Link>
           )}
+
+          {/* Mobile Hamburger Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-label="Toggle navigation menu"
+            className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 transition cursor-pointer"
+          >
+            <span className="text-base leading-none">{mobileMenuOpen ? '✕' : '☰'}</span>
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden bg-slate-950/95 border-t border-slate-800 px-4 py-3 flex flex-col gap-1 text-sm font-medium text-slate-200"
+        >
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2.5 rounded-xl hover:bg-slate-900 hover:text-emerald-400 transition"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }
